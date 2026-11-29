@@ -4,7 +4,8 @@ using CSV
 using Statistics
 using StatsBase
 
-
+"""Dans ce fichier ; on va essayer de transformer le fichier
+titanic en un fichier prêt à utiliser pour notre entrainner nos modèles"""
 df = CSV.read("data/Titanic-Dataset.csv",DataFrame)
 
 first(df,5)# Le jeu de données possède 12 colonnes(variables)

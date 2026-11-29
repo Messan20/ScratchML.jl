@@ -205,25 +205,26 @@ end
 
 # construction de la fonction de Prédiction de l'arbre avec le multiple dispatching 
 
-function predict(arbre::Feuille, x)
+function predire(arbre::Feuille, x)
+    
     return arbre.prediction
 end
 
-function predict(arbre::Noeud, x)
+function predire(arbre::Noeud, x::AbstractVector)
 
     if x[arbre.indice] <= arbre.seuil
-        return predict(arbre.gauche,x)
+        return predire(arbre.gauche,x)
     else
-        return predict(arbre.droite,x)
+        return predire(arbre.droite,x)
     end
 end
 
-function predict(arbre::Arbre, X::AbstractMatrix)
+function predire(arbre::Arbre, X::AbstractMatrix)
 
     predictions = Vector{Int}(undef,size(X,1))
 
     for i in 1:size(X,1)
-        predictions[i] = predict(arbre, X[i,:])
+        predictions[i] = predire(arbre, X[i,:])
     end
 
     return predictions

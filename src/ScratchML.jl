@@ -10,9 +10,9 @@ export distance, init_flags, init_flagsbis, assigned, mouv
 export InitAlea, InitChoice
 export logvrai, gradient, ajout_col_1, sigm, LogReg
 export Arbre, Feuille, Noeud
-export gini, best_split, construire_arbre,entropie
+export gini, best_split, construire_arbre,entropie,predire
 export best_splitO, construire_arbreO
-export meilleure_colonne,meilleure_colonneO
+export meilleure_colonne,meilleure_colonneO,prediction_majoritaire
 export fit!, predict
 
 abstract type AbstractModel end
