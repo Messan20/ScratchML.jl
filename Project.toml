@@ -11,6 +11,7 @@ KaimonSlate = "f7b954f5-0334-4562-ac21-b005218ce1da"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 StatsAPI = "82ae8749-77ed-4fe6-ae5f-f523153014b0"
+StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 
 [compat]
 BenchmarkTools = "1.8.0"
@@ -20,4 +21,5 @@ KaimonSlate = "2.4.0"
 Random = "1.11.0"
 Statistics = "1.11.5"
 StatsAPI = "1.8.0"
+StatsBase = "0.34.14"
 julia = "1.10"
