@@ -43,8 +43,12 @@ Features = select(df, Not(:Survived))
 # Test avec l'arbre de Décision de MLJ
 typeof(y_test)
 print(y_test)
+
+
 # Entrainement de mon modèle avec le jeu de données Titanic_propre
 Arbre_test = construire_arbreO(Matrix{Float64}(X_train),y_train)
+
+
 # predictions avec mon modèle entrainé
 y_pred = predire(Arbre_test,Matrix{Float64}(X_test))
 
