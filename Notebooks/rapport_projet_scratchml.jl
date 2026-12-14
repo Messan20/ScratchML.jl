@@ -363,9 +363,30 @@ resultats = (
 
 """
 
+#%% md id=7
+@md"""
+## 9. Tester le package et vérifier son installation
+
+Un package n'est utile que si quelqu'un d'autre peut l'installer et s'en servir sans rien modifier. Nous avons donc deux fichiers de test, qui ne répondent pas à la même question.
+
+| | `test/runtests.jl` | `Exemples/test_installation.jl` |
+|---|---|---|
+| **Question posée** | Le code est-il correct ? | L'enseignant pourra-t-il l'installer et l'utiliser ? |
+| **Nature** | tests unitaires (`@testset`, `@test`) | script qui joue le rôle de l'enseignant |
+| **Fait partie du package ?** | oui, c'est la convention de Julia | non, c'est un exemple à part |
+| **Lancé par** | `Pkg.test("ScratchML")` | `julia --startup-file=no Exemples/test_installation.jl` |
+| **Environnement** | temporaire, créé par `Pkg.test` à partir du `Project.toml` | temporaire et **vide**, créé par le script |
+| **Ce qui est vérifié** | les noms exportés et le K-Means (inertie, deux initialisations, prédiction) : 23 tests | l'installation (depuis GitHub ou depuis le dossier local), `using ScratchML`, les exports, des scénarios K-Means, puis `Pkg.test` |
+| **Résultat** | tableau `Test Summary` (réussis sur total) | lignes `[OK]` ou `[ECHEC]`, résumé, code de sortie 0 ou 1 |
+
+**Pourquoi les deux ?** `runtests.jl` détecte une erreur dans le code. `test_installation.jl` détecte ce que `runtests.jl` ne voit pas : une dépendance oubliée dans `[deps]`, un fichier jamais envoyé sur GitHub, un chemin qui n'existe que sur notre ordinateur. Comme il part d'un environnement vide, il reproduit ce que verra l'enseignant.
+
+**Résultat final.** Version GitHub : 18 vérifications sur 18, et 23 tests sur 23 dans `Pkg.test`.
+"""
+
 #%% md id=outils
 @md"""
-## 9. Outils testés pendant le projet
+## 10. Outils testés pendant le projet
 
 Au-delà du code, nous avons testé des outils vus en cours.
 
@@ -379,7 +400,7 @@ Au-delà du code, nous avons testé des outils vus en cours.
 
 #%% md id=bilan
 @md"""
-## 10. Bilan et suite
+## 11. Bilan et suite
 
 **Ce que nous retenons.** *(brouillon, avis à valider et à compléter pour le travail en équipe)*
 
