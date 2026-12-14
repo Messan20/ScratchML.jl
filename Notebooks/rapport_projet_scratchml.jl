@@ -5,6 +5,8 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 # ScratchML.jl : développement d'un package de machine learning en Julia
 ### Rapport sur l'évolution du projet
 Erwan PROUST, Prénom NOM, Prénom NOM · Master 1 SSD · Date
+
+
 """
 
 #%% md id=Intro
@@ -359,7 +361,47 @@ resultats = (
 
 #%% md id=logreg
 @md"""
-## 8. Régression logistique
+## 8. Régression logistique  
+  
+Pour coder la régression logistique j'ai créer un objet de type `LogReg` qui hérite du type `AbstractModel` et qui contient les paramètres nécéssaires au modèle:  
+1. `weight` est le vecteur de poids du modèle.  
+2. Les 3 autres paramètres `max_iter`, `tol` et `lr` servent à faire la descente de gradient pour calculer le maximum de vraisemblance et entrainer le modèle.  
+
+Le code de la Régréssion logistique se sépare en 2 parties: les fonctions internes qui n'on pas vocation à être employé en dehors du package et les fonctions `fit!` et `predict` qui seront utilisable quand on utilise `using ScratchML`.
+"""
+
+#%% md id=c4f196
+@md"""
+### 8.1 Fonction internes à la régréssion logistiques
+
+Pour les fonctions internes, il n'y as pas de beaucoup de chose à dire qui diffère du Python à l'exception de la fonction `ajout_col_1`.
+```
+function ajout_col_1(X::AbstractMatrix)
+    Xb = hcat(ones(size(X, 1)), X)
+    return Xb
+end
+
+function ajout_col_1(X::AbstractDataFrame)
+    X=Matrix(X)
+    return ajout_col_1(X)
+end
+```
+
+Cette fonction utilise du single dispacthing pour gérer le cas de l'utilisation d'une Matrice ou d'un DataFrame dans la fonction `fit!` tous en ajoutant une colonne de 1 dans les données qui servent à calculer le coefficient constant (l'Intercept) dans le vecteur `weight`.  
+Son fonctionnement est simple, si X est une Matrice `ajout_col_1(X)` ajoute la colonne de 1 et si X est un DataFrame `ajout_col_1(X)` le convertit en Matrice puis réapplique la fonction `ajout_col_1(X)` à la matrice obtenu pour aboutir au premier cas.
+
+Les autres fonctions internes `sigm`, `logvrai` et `gradient` font dans l'ordre calculer la sigmoide $\frac{1}{1+e^{-a}}$ pour un réel $a$, calcul la fonction de vraisemblance spécifique au cas de la régréssion logistique et enfin calcule le gradient que l'on minimisera pour entrainer le modèle.
+"""
+
+#%% md id=ba4cf2
+@md"""
+### 8.2 Fonction `fit!` et `predict` pour la régression logistique
+
+Ces deux fonctions sont l'utilisation du multiple dispatching dans ce projet.  
+
+La fonction `fit!` appliquer à un objet de type `LogReg`, une Matrice ou DataFrame $X$ et un vecteur $y$ fera une descente de gradient pour optimiser les coefficients du modèle. 
+Quand à la fonction `predict` elle donne la classe la plus probable de chaque indidus des données.  
+On utilise les même nomonclature des fonctions que le package `MLJ.jl` et le multiple dispatching permet de ne pas avoir de problème de conflit.  
 
 """
 

@@ -6,7 +6,6 @@ using MLJ
 using DataFrames
 using MLJLinearModels
 
-
 #On créer des données pour une régression logistique avec n lignes et p colonnes.
 n=200
 p=2
@@ -27,8 +26,6 @@ y_pred=ScratchML.predict(model,X_mat)
 #Précision
 1 - sum(abs.( y_mat .-1 - y_pred))/length(y_mat)
 
-
-using MLJLinearModels
 
 modelMLJ=LogisticClassifier()
 mach=MLJ.fit!(machine(modelMLJ,X,y))
