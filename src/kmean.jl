@@ -92,35 +92,32 @@ mutable struct KMeansModel <: AbstractModel
 end
 
 
-KMeansModel( k=3, max_iter=300, stop=1e-4, init=InitAlea()) =
-    KMeansModel(k, max_iter, stop, init, zeros(0, 0), Int[], 0.0, 0)   # Int[] liste vide d'entier  
+KMeansModel(; k=3, max_iter=300, stop=1e-4, init=InitAlea()) =
+    KMeansModel(k, max_iter, stop, init, zeros(0, 0), Int[], 0.0, 0)  # Int[] liste vide d'entiers
 
+function fit!(m::KMeansModel, X)
+    C = init_flags(m.init, X, m.k)
+    n_iter = 0
 
-    
-function fit!(m::KMeansModel,X)
-    C=init_flags(m.init,X,m.k)
-    n_iter=0
-
-    for i in 1::m.max_iter
-        n_iter=i      
-        closer,_=assigned(X,C)      #,_ permet de "jeter a la poubelle" total_distance on aurait pu mettre aussi closer = assigned(X, C)[1]
-        C_new=repo(X,closer,m.k)
-        dist_C=sum(distance(C[:,j],C_new[:,j]) for j in 1:m.k) # somme des distance entre la position du nouveau et de l'ancien centroide 
-        C=C_new
+    for i in 1:m.max_iter
+        n_iter = i
+        closer, _ = assigned(X, C)      # _ jette total_distance, dont on n'a pas besoin ici
+        C_new = mouv(X, closer, m.k)
+        dist_C = sum(distance(C[:, j], C_new[:, j]) for j in 1:m.k)   # déplacement total des centroïdes
+        C = C_new
         if dist_C < m.stop
             break
         end
     end
-    closer , total_distance=assigned(X,C)
-    m.flags=c
-    m.closer=closer
-    m.total_distance=total_distance
-    m.n_iter=n_iter
-    return m       
+    closer, total_distance = assigned(X, C)
+    m.flags = C
+    m.closer = closer
+    m.total_distance = total_distance
+    m.n_iter = n_iter
+    return m
 end
 
-function StatsAPI.predict(m::KMeansModel,X)
-    closer , total_distance = assigned(X,m.flags)
+function StatsAPI.predict(m::KMeansModel, X)
+    closer, _ = assigned(X, m.flags)
     return closer
 end
-
