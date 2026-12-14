@@ -201,7 +201,7 @@ end
 
 
 KMeansModel(; k=3, max_iter=300, stop=1e-4, init=InitAlea()) =
-    KMeansModel(k, max_iter, stop, init, zeros(0, 0), Int[], 0.0, 0)   # Int[] liste vide d'entier  
+    KMeansModel(k, max_iter, stop, init, zeros(0, 0), Int[], 0.0, 0)
 ;
 
 #%% md id=fit_txt
@@ -271,6 +271,9 @@ On compare notre `KMeansModel` au `KMeans` de MLJ (`Clustering.jl` via `MLJClust
 Les numéros de groupes n'ont pas de sens en soi (le groupe 1 de l'un peut être le groupe 3 de l'autre) : on compare donc les partitions avec l'indice de Rand ajusté (ARI), qui vaut 1 si elles sont identiques.
 """
 
+#%% code id=cmp_import
+import ScratchML
+
 #%% code id=cmp_data
 import MLJ, MLJClusteringInterface
 
@@ -318,7 +321,7 @@ end;
 
 #%% code id=cmp_fit
 Random.seed!(1)
-m_nous = fit!(KMeansModel(; k = 3, init = InitChoice()), X_cmp);
+m_nous = ScratchML.fit!(ScratchML.KMeansModel(; k = 3, init = ScratchML.InitChoice()), X_cmp);
 
 Random.seed!(1)
 mach_mlj = MLJ.machine(KMeansMLJ(k = 3), Xtab)
@@ -341,8 +344,6 @@ resultats = (
     ARI_fit           = rand_ajuste(m_nous.closer, lab_mlj),     # partitions d'entraînement
     ARI_predict       = rand_ajuste(pred_nous, pred_mlj),        # prédictions sur de nouveaux points
 )
-
-#%% md id=cmp_lecture
 
 #%% md id=cmp_lecture
 @md"""
