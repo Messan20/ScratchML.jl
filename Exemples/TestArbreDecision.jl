@@ -57,8 +57,8 @@ y_pred = predire(Arbre_test,Matrix{Float64}(X_test))
 function evaluation_model(y1::AbstractVector,y2::AbstractVector)
 
     println("ACCURACY-->",Accuracy()(y1,y2))
-    println("RECALL-->",TruePositiveRate()(y1,y2))
-    println("F1-SCORE-->",FScore()(y1,y2))
+    println("RECALL-->",TruePositiveRate(levels=[0,1])(y1,y2),)
+    println("F1-SCORE-->",FScore(levels=[0,1])(y1,y2))
 
 end
 

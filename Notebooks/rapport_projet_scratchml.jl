@@ -7,11 +7,34 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 Erwan PROUST, Prénom NOM, Prénom NOM · Master 1 SSD · Date
 """
 
+#%% code id=Packages_pour_les_tests
+using ScratchML
+using DataFrames
+using CSV
+using BenchmarkTools
+using Plots
+
+#%% code id=Chargement_du_jeu_de_donnes
+df = CSV.read("data/Titanic_propre.csv",DataFrame)
+
+#%% code id=Separation_du_jeu_de_donnees
+TARGET = df.Survived
+Features = select(df, Not(:Survived))
+(X_train, X_test), (y_train, y_test) = partition(
+    (Features,TARGET),
+    0.8,
+    multi=true,
+    shuffle=true,
+    rng=42
+)
+
 #%% md id=Intro
 @md"""
 ## 1. Contexte et objectifs
  
-**Objectif du projet**  : coder de zéro un package de machine learning similaire à `MLJ.jl`, puis **comparer** les modèles codés à ceux fournis par `MLJ.jl`.
+**Objectif du projet**  : L'objectif de ce projet est de coder trois algorithmes de classification de Machine Learning en julia, d'évaluer ces algorithmes sur leurs performances de prédictions et de comparer les performances de prédictions de ces algorithmes à ceux qui sont déjà présents dans MLJ.jl
+
+Les Trois algorithmes qui seront implémentés dans le cadre de ce projet sont : ArbreDecision,K-Means et l'algorithme de régression logistique
  
  
 | Livrable | Où le trouver |
@@ -28,14 +51,14 @@ Erwan PROUST, Prénom NOM, Prénom NOM · Master 1 SSD · Date
 | Membre | Modèle | Fichiers principaux |
 |---|---|---|
 | *Erwan PROUST* | K-Means | `src/kmean.jl`, `Exemples/TestKmean.jl` |
-| *Prénom NOM* | Arbre de décision | `src/ArbreDecision.jl`, `Notebooks/NotebookArbreDecision.jl` |
-| *Prénom NOM* | Régression logistique | `Exemples/test_log_reg.jl` |
+| *Messan TOUTOU* | Arbre de décision | `src/ArbreDecision.jl`, `Notebooks/NotebookArbreDecision.jl/TestData.jl` |
+| *Mathéo WELLECAN* | Régression logistique | `Exemples/test_log_reg.jl` |
 
-Nous avons travaillé avec Git et GitHub, par branches et pull requests.
+Nous avons travaillé avec Git et GitHub, par branches et pull requests.Chacun des membres du groupe à développé un modèle et à réalisé les tests sur sont modèle
 
 ### Chronologie
 
-Extrait de l'historique du dépôt (*à compléter et vérifier avec `git log --oneline --date=short`*) :
+Extrait de l'historique du dépôt 
 
 | Date | Événement |
 |---|---|
@@ -64,9 +87,63 @@ K-Means est non supervisé (pas de `y`), l'arbre de décision et la régression 
 
 """
 
+#%% md id=605a5f
+@md"""
+## 4 - Développement de l'arbre de décision
+
+Dans cette partie , l'objectif est de redévelopper l'algorithme de CART qui sert de base pour faire des prédictions avec l'arbre de décision.
+
+Pour développer cet algortihme ; plusieurs sous algorithmes ont été développés pour alléger l'algortihme l'algorithme de CART final et l'algorithme de prédiction.
+Tout d'abord on a commencé par développer la fonction gini et giniG qui sont des fonctions qui serviront après à la création de la fonction inpureteGini qui sert de base pour juger si une séparation de la variable cible à un seuil donné est bonne ou pas . Une séparation à un seuil est donc d'autant plus bonne qu'une autre si et seulement si la valeur de impureteGini est faible. Ensuite on a implémenté la fonction meilleure_colonne qui étant donné une matrice de variable explicative et un vecteur de varibale à expliquer retourne l'indice de la de la meilleure colonne ainsi que le meilleur seuil de subdivision obtenu.
+La construction de l'arbre se fait de façon récursive en parcourant les colonnes de la matrice des variables explicatives en choisissant à chaque étape , la meilleure colonne,le meilleur et donc à faire les meilleurs subdivisions pour chaque étapes.
+Après la phase développement ; une partie a été consacré à la partie optimisation où les complexités en temps et en mémoire de quelques fonctions ont été améliorés(les tests sur les amélioration se feront dans la prochaine section pour notamment avec la bibliothèque BenchmarkTools).Après cette étapes , des prédictions ont été faites l'abre de décision otpimisée et une analye des performances de prédiction de l'arbre de décision a été faites.Et pour finir une comparaison simple sur les critères d'évaluation de algorithme de classification a été faite avec l'arbre de Décision 
+"""
+
+#%% code id=a9add3
+println(@btime ScratchML.construire_arbre(Matrix{Float64}(X_train),y_train))
+println(@btime ScratchML.construire_arbreO(Matrix{Float64}(X_train),y_train))
+
+#%% md id=a67bf5
+
+#%% code id=7e6f97
+Arbre_test = ScratchML.construire_arbreO(Matrix{Float64}(X_train),y_train)
+
+y_pred = ScratchML.predire(Arbre_test,Matrix{Float64}(X_test))
+
+function evaluation_model(y1::AbstractVector,y2::AbstractVector)
+
+    println("ACCURACY-->",Accuracy()(y1,y2))
+    println("RECALL-->",TruePositiveRate(levels=[0,1])(y1,y2),)
+    println("F1-SCORE-->",FScore(levels=[0,1])(y1,y2))
+
+end
+
+evaluation_model(y_pred,y_test)
+
+#%% md id=0a5097
+@md"""
+Maintenant que notre modèle cré a été evaluation ; on va passer au test avec le même modèle implé
+"""
+
+#%% code id=389d15
+using MLJDecisionTreeInterface
+modele = DecisionTreeClassifier()
+y_train_julia = coerce(y_train, Multiclass)
+y_test_julia = coerce(y_test, Multiclass)
+mach = machine(modele,X_train,y_train_julia)
+ScratchML.fit!(mach)
+y_pred_julia = predict_mode(mach, X_test)
+
+evaluation_model(y_pred_julia,y_test)
+
+#%% md id=238930
+@md"""
+Pour finir le développement de ce premier modèle ; on peut remarquer que les résultats de performances du modèle
+"""
+
 #%% md id=km_intro
 @md raw"""
-## 4. K-Means : de l'idée au code
+## 5. K-Means : de l'idée au code
 
 **Principe.** K-Means regroupe $n$ observations en $k$ groupes en minimisant l'inertie intra-classe $J = \sum_{j}\sum_{x_i \in S_j} \| x_i - c_j \|^2$. L'algorithme de Lloyd [@lloyd1982] alterne l'**affectation** de chaque point au centroïde le plus proche et la **mise à jour** de chaque centroïde par la moyenne de son groupe. $J$ décroît à chaque étape : l'algorithme converge vers un minimum local qui dépend de l'initialisation, d'où k-means++ [@arthur2007].
 
@@ -83,10 +160,6 @@ K-Means est non supervisé (pas de `y`), l'arbre de décision et la régression 
 
 
 """
-
-#%% code id=setup
-using Random, Statistics
-using CairoMakie
 
 #%% md id=distance_txt
 @md"""
@@ -240,7 +313,7 @@ end;
 
 #%% md id=journal
 @md"""
-## 5. Évolution du développement : erreurs rencontrées et leçons
+## 6. Évolution du développement : erreurs rencontrées et leçons
 
 Voici les principaux obstacles du développement de K-Means.
 
@@ -258,7 +331,7 @@ Voici les principaux obstacles du développement de K-Means.
 
 #%% md id=cmp_intro
 @md"""
-## 6. Comparaison avec MLJ.jl : `fit!` et `predict`
+## 7. Comparaison avec MLJ.jl : `fit!` et `predict`
 
 On compare notre `KMeansModel` au `KMeans` de MLJ (`Clustering.jl` via `MLJClusteringInterface`) sur les **mêmes données** et avec le **même `k`**, uniquement sur les deux fonctions communes :
 
@@ -334,7 +407,8 @@ lab_mlj = MLJ.report(mach_mlj).assignments;
 """
 
 #%% code id=cmp_predict
-pred_nous = predict(m_nous, X_new);
+pred_nous = ScratchML.predict(m_nous, X_new);
+
 pred_mlj  = MLJ.int(MLJ.predict(mach_mlj, Xtab_new));
 
 #%% code id=cmp_resultats
@@ -350,22 +424,15 @@ resultats = (
 **Lecture.** Sur ce jeu de données, notre `fit!` et notre `predict` donnent exactement les mêmes résultats que ceux de MLJ : la même inertie (706,56), et un indice de Rand ajusté de 1 aussi bien sur les données d'entraînement que sur 60 nouveaux points. Les deux implémentations aboutissent donc à la même partition. Ce résultat est obtenu avec une graine fixée et des groupes bien séparés ; avec d'autres graines ou des groupes plus proches, l'initialisation pourrait mener à un autre minimum local, sans que ce soit une erreur de code.
 """
 
-#%% md id=arbre
-@md"""
-## 7. Arbre de décision
-
-
-"""
-
 #%% md id=logreg
 @md"""
-## 8. Régression logistique
+## 9. Régression logistique
 
 """
 
 #%% md id=7
 @md"""
-## 9. Tester le package et vérifier son installation
+## 10. Tester le package et vérifier son installation
 
 Un package n'est utile que si quelqu'un d'autre peut l'installer et s'en servir sans rien modifier. Nous avons donc deux fichiers de test, qui ne répondent pas à la même question.
 
@@ -386,7 +453,7 @@ Un package n'est utile que si quelqu'un d'autre peut l'installer et s'en servir 
 
 #%% md id=outils
 @md"""
-## 10. Outils testés pendant le projet
+## 11. Outils testés pendant le projet
 
 Au-delà du code, nous avons testé des outils vus en cours.
 
@@ -400,11 +467,15 @@ Au-delà du code, nous avons testé des outils vus en cours.
 
 #%% md id=bilan
 @md"""
-## 11. Bilan et suite
+## 12. Bilan et suite
 
-**Ce que nous retenons.** *(brouillon, avis à valider et à compléter pour le travail en équipe)*
+**Ce que nous retenons.** 
 
-- **Sur Julia.** Chaque module a son propre espace de noms (l'erreur `mean not defined in ScratchML`), les noms de types doivent être exacts, et la différence entre un nombre, une liste, une matrice et un générateur explique la plupart de nos erreurs : `size(X, 2)` contre `length(...)`, `mean` contre `mean(..., dims=2)`, `push!` sur une liste et non sur une matrice. Le multiple dispatch rend le code extensible et permet à trois modèles de partager `fit!` et `predict`.
+- **Sur Julia.** Ce premier projet effectué en julia nous permis de nous initier à la programmation en julia et à l'utilisation des techniques de programmation  spécifique à julia comme la mutiple dispatching dans les défintions des fonctions et dans leurs appels.Elle nous a aussi permis de comprendre comment est structuré les differents fichiers dans un projet julia.
+
+*-->le dossier source (src)* est consacré uniquement au développement des fonctions et méthodes de notre projet .Ce dossier doit aussi comporter un fichier principale dans laquelle on peut exporter ces méthodes qu'on a développées afin de les utilisés dans d'autres dossier pour réaliser des tests ou pour utiliser directement ces méthodes 
+
+*-->le fichier project.toml*: Dans un projet julia ; il y'a un fichier **Project.toml** qui contient toutes bibliothèques que le projet à nécessité pour être réalisé. Elle permet à tous les autres utilisateurs de pouvoir lancé le projet même si à la base ces utilisateurs ne dispose pas de ces bibliothèque.En effet en cas d'abscence de la présence d'une de ces bibliothèque ; le logiciel julia demande directement à l'utilisateur d'installer les bibliothèques présentes dans le *project.toml* afin que le projet puisse se lancer 
 - **Sur le package.** Il faut séparer les dépendances du package de celles des exemples, éviter les chemins absolus et vérifier l'installation dans un environnement vide pour qu'il fonctionne chez quelqu'un d'autre.
 - **Travail en équipe avec Git.** *À compléter : branches, pull requests, conflits, répartition des tâches.*
 
@@ -412,11 +483,12 @@ Au-delà du code, nous avons testé des outils vus en cours.
 """
 
 # ╔═╡ Slate.env · notebook packages (auto-maintained — manage via the package panel)
-#   CairoMakie 13f3f980-e62b-5c42-98c6-ff1f3baf88f0 
-#   Clustering aaaa29a8-35af-508c-8bc3-b662a17a0fe5 
-#   MLJ add582a8-e3ab-11e8-2d5e-e98b27df1bc7 
-#   MLJClusteringInterface d354fa79-ed1c-40d4-88ef-b8c7bd1568af 
+#   CairoMakie  13f3f980-e62b-5c42-98c6-ff1f3baf88f0
+#   Clustering  aaaa29a8-35af-508c-8bc3-b662a17a0fe5
+#   MLJ  add582a8-e3ab-11e8-2d5e-e98b27df1bc7
+#   MLJClusteringInterface  d354fa79-ed1c-40d4-88ef-b8c7bd1568af
 # ╚═╡
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
 #   docid = 55106b27-b155-45d0-995d-2b574e0477fd
+#   format = 2
 # ╚═╡
