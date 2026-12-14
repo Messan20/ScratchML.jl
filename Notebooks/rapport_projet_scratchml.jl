@@ -395,14 +395,14 @@ Au-delà du code, nous avons testé des outils vus en cours.
 | KaimonSlate | notebook réactif, cellules| Le lancement demande un peu de configuration (commande `slate`, chemin), mais ensuite texte, code et résultats sont réunis, les valeurs affichées dans le texte se mettent à jour toutes seules. |
 | ECharts (`echart`) | graphiques interactifs | Très court à écrire et interactif|
 | CairoMakie | figures statiques (nuages de points, boxplot) | Plus de rédaction |
-| Multiple dispatch | ajout d'une stratégie sans modifier `fit!`  | L'outil du cours le plus utile pour nous : une fonction, plusieurs méthodes selon le type. *(avis à valider)* |
+| Multiple dispatch | ajout d'une stratégie sans modifier `fit!`  | L'outil du cours le plus utile pour nous : une fonction, plusieurs méthodes selon le type. |
 """
 
 #%% md id=bilan
 @md"""
 ## 11. Bilan et suite
 
-**Ce que nous retenons.** *(brouillon, avis à valider et à compléter pour le travail en équipe)*
+**Ce que nous retenons.**
 
 - **Sur Julia.** Chaque module a son propre espace de noms (l'erreur `mean not defined in ScratchML`), les noms de types doivent être exacts, et la différence entre un nombre, une liste, une matrice et un générateur explique la plupart de nos erreurs : `size(X, 2)` contre `length(...)`, `mean` contre `mean(..., dims=2)`, `push!` sur une liste et non sur une matrice. Le multiple dispatch rend le code extensible et permet à trois modèles de partager `fit!` et `predict`.
 - **Sur le package.** Il faut séparer les dépendances du package de celles des exemples, éviter les chemins absolus et vérifier l'installation dans un environnement vide pour qu'il fonctionne chez quelqu'un d'autre.
