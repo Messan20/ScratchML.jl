@@ -104,7 +104,7 @@ function fit!(m::KMeansModel,X)
     for i in 1::m.max_iter
         n_iter=i      
         closer,_=assigned(X,C)      #,_ permet de "jeter a la poubelle" total_distance on aurait pu mettre aussi closer = assigned(X, C)[1]
-        C_new=repo(X,closer,m.k)
+        C_new=mouv(X,closer,m.k)
         dist_C=sum(distance(C[:,j],C_new[:,j]) for j in 1:m.k) # somme des distance entre la position du nouveau et de l'ancien centroide 
         C=C_new
         if dist_C < m.stop
