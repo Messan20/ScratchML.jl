@@ -4,7 +4,7 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 @md"""
 # ScratchML.jl : développement d'un package de machine learning en Julia
 ### Rapport sur l'évolution du projet
-Erwan PROUST, Prénom NOM, Prénom NOM · Master 1 SSD · Date
+Erwan PROUST, Messan TOUTOU, Mathéo WELLECAN · Master 1 SSD · 13/12/2026
 
 
 """
@@ -14,7 +14,7 @@ using ScratchML
 using DataFrames
 using CSV
 using BenchmarkTools
-using Plots
+using MLJ
 
 #%% code id=Chargement_du_jeu_de_donnes
 df = CSV.read("data/Titanic_propre.csv",DataFrame)
@@ -106,6 +106,9 @@ println(@btime ScratchML.construire_arbre(Matrix{Float64}(X_train),y_train))
 println(@btime ScratchML.construire_arbreO(Matrix{Float64}(X_train),y_train))
 
 #%% md id=a67bf5
+@md"""
+Après optimisation ; on observe une nette amélioration des performances en temps et en mémoire de de l'algorithme d'entrainnement du modèle(de construction de l'arbre)
+"""
 
 #%% code id=7e6f97
 Arbre_test = ScratchML.construire_arbreO(Matrix{Float64}(X_train),y_train)
@@ -351,7 +354,7 @@ import ScratchML
 
 #%% code id=cmp_data
 import MLJ, MLJClusteringInterface
-
+using Random
 KMeansMLJ = MLJClusteringInterface.KMeans   # le K-Means de MLJ
 
 # trois nuages gaussiens en 2D : 300 points pour l'entraînement, 60 nouveaux pour la prédiction
@@ -427,14 +430,109 @@ resultats = (
 """
 
 #%% md id=logreg
-@md"""
-## 8. Régression logistique
+@md raw"""
+## 8. La regression logistique
 
+On veut expliquer une variable binaire Y=0 ou 1 par $n$ variables explicatives $(X_1,\dots,X_n)$.   
+   
+Pour ça on note 
+$$p=P(Y=1|X)$$
+et on introduit le LOGIT de p
+$$ LOGIT (p)=ln(\frac{p}{1-p}). $$
+
+Pour une réalistation $x=(x_1,\dots,x_n)$  
+On approche le LOGIT par 
+$$  ln(\frac{p}{1-p})=a_0+a_1x_1+\dots+a_nx_n$$
+et en inversant on obtient une formule pour p,
+$$ \sigma(x)=p=\frac{1}{1+e^{-(a_0+a_1x_1+\dots+a_nx_n)}}. $$
+On veut estimer le vecteur $a=(a_0,\dots,a_n)$ par le maximum de vraisemblance.
+
+# Visualisation
+On a la fonction sigmoïde en bleu et notre seuil en rouge.   
+Les points représente une prédiction de la classe d'une ligne :  
+Au dessus du seuil -> classe 1   
+En dessous -> classe 0   
+Les points coïncide lorsque les coefficent a_0, a_a, a_F, a_H sont au valeurs de a_réel  
+$$a_{réel}=[-1,-0.3,-0.2,0.9]. $$
+# Plan du programme
+On s'inspire du [code python d'une régression logistique](https://www.kaggle.com/code/fareselmenshawii/logistic-regression-from-scratch#Model).   
+Fonction :   
+1)LogReg(a) regression logistique avec vecteur a fixée   
+2)Fit(DataFrame ou un duo var explicative et var a expliquer,LogReg)->fonction LogReg avec vecteur a optimisé par max vraisemblance    
+3)Predict(DataFrame ou vecteur,LogReg) a chaque ligne d'un dataframe donne le résultat de la regression logistique entrainée.  
+
+
+# LogReg
+mutable struct LogReg contenant un vecteur réel
+
+# Fit(Data,LogReg)
+Le Data contient les variables explicative X et la variable a expliquer Y.  
+Calcul du maximum de vraisemblance (descente de gradient)
 """
+
+#%% code id=c1fad9
+using DataFrames
+using MLJ
+using ScratchML
+
+#On utilise MLJ pour faire un dataset artificiel pour la régression logistique
+n=200
+p=2
+
+centre=[-10 -10; 10 10]
+
+X_mat, y = make_blobs(n, p; centers=centre, as_table=false)
+
+
+model=LogReg()
+
+ScratchML.fit!(model,X_mat,y .- 1)
+
+y_pred=ScratchML.predict(model,X_mat)
+
+#Précision
+println("\nPrécision =",accuracy( y .-1 , y_pred)*100,"%")
+
+println("\nOn a un grande précision quand les centres sont éloignés")
+
+index=Bool.(y .- 1)
+
+echart(series(:scatter,X_mat[index,1],X_mat[index,2]),series(:scatter,X_mat[.!index,1],X_mat[.!index,2]))
+
+#%% code id=dceefb
+using DataFrames
+using MLJ
+using ScratchML
+
+#On utilise MLJ pour faire un dataset artificiel pour la régression logistique
+n=2000
+p=2
+
+centre=[-1 0; 0 1]
+
+X_mat, y = make_blobs(n, p; centers=centre, as_table=false)
+
+
+model=LogReg()
+
+ScratchML.fit!(model,X_mat,y .- 1)
+
+y_pred=ScratchML.predict(model,X_mat)
+
+#Précision
+println("\nPrécision =",accuracy( y .-1 , y_pred)*100,"%")
+
+println("\nOn a une précision plus faible les ensembles se superposent")
+
+index=Bool.(y .- 1)
+
+echart(series(:scatter,X_mat[index,1],X_mat[index,2]),series(:scatter,X_mat[.!index,1],X_mat[.!index,2]))
+
+#%% code id=2ed351
 
 #%% md id=7
 @md"""
-## 10. Tester le package et vérifier son installation
+## 9. Tester le package et vérifier son installation
 
 Un package n'est utile que si quelqu'un d'autre peut l'installer et s'en servir sans rien modifier. Nous avons donc deux fichiers de test, qui ne répondent pas à la même question.
 
@@ -455,7 +553,7 @@ Un package n'est utile que si quelqu'un d'autre peut l'installer et s'en servir 
 
 #%% md id=outils
 @md"""
-## 11. Outils testés pendant le projet
+## 10. Outils testés pendant le projet
 
 Au-delà du code, nous avons testé des outils vus en cours.
 
@@ -469,13 +567,17 @@ Au-delà du code, nous avons testé des outils vus en cours.
 
 #%% md id=bilan
 @md"""
-## 12. Bilan et suite
+## 11. Bilan 
+Ce premier projet projet rélaisé en julia nous a permis de nous initier à la programmation en julia et aux spécificités que propose ce langage de programmation.Ce projet nous a également appris la manière dont les differents dossiers et fichiers doivent être organisés dans un projet julia.
 
-**Ce que nous retenons.** *(brouillon, avis à valider et à compléter pour le travail en équipe)*
+le dossier source(src) contient uniquement les fichiers relatives aux dévéloppements des differentes fonctionalités de notre projet et ce dossier contient surtout un fichier important qui servira à exporter les differentes fonctions et actions qui ont été développées.
 
-- **Sur Julia.** Chaque module a son propre espace de noms (l'erreur `mean not defined in ScratchML`), les noms de types doivent être exacts, et la différence entre un nombre, une liste, une matrice et un générateur explique la plupart de nos erreurs : `size(X, 2)` contre `length(...)`, `mean` contre `mean(..., dims=2)`, `push!` sur une liste et non sur une matrice. Le multiple dispatch rend le code extensible et permet à trois modèles de partager `fit!` et `predict`.
-- **Sur le package.** Il faut séparer les dépendances du package de celles des exemples, éviter les chemins absolus et vérifier l'installation dans un environnement vide pour qu'il fonctionne chez quelqu'un d'autre.
-- **Travail en équipe avec Git.** *À compléter : branches, pull requests, conflits, répartition des tâches.*
+Chaque projet julia dispose de son propre environnement c'est à dire listes des differents package nécessaire à l'exécution de toutes les fonctionnalités développées.Ces package sont dans un fichier particulier(Project.toml) ce qui permet à tout autre utilisateur julia ne disposant du même environnement de recréer un clone de cet environnement afin d'exécuter en local les differentes fonctionalités développées.
+
+Sur le plan applicatif ; ce projet nous a aussi initié au traitement des données sur julia et au machine learning notamment avec la bibliothèque MLJ qui continent les algorithmes prédefinis de classifaction de régression logisitique,K-Means et DecisionTree.Le jeu de données utilisé pour faire les tests provient de Kaggle.com et présente à la base des valeurs manquantes et des colonnes non numériques.Une fois les traitements sur les données réalisées , on a obtenu un jeu de données sans valeurs manquante et prêt à l'emploi.
+
+Pour mener à bien ce projet , on a utilisé des outils de travail collaboratifs et de contrôle de gestion comme git et github qui nous ont permis de gérer tout au long du semestre les differentes version de notre projet de à chaque fois garder la meilleure version.
+
 
 
 """
