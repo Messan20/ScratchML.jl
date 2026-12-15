@@ -5,6 +5,8 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 # ScratchML.jl : développement d'un package de machine learning en Julia
 ### Rapport sur l'évolution du projet
 Erwan PROUST, Prénom NOM, Prénom NOM · Master 1 SSD · Date
+
+
 """
 
 #%% code id=Packages_pour_les_tests
@@ -426,7 +428,7 @@ resultats = (
 
 #%% md id=logreg
 @md"""
-## 9. Régression logistique
+## 8. Régression logistique
 
 """
 
@@ -462,20 +464,16 @@ Au-delà du code, nous avons testé des outils vus en cours.
 | KaimonSlate | notebook réactif, cellules| Le lancement demande un peu de configuration (commande `slate`, chemin), mais ensuite texte, code et résultats sont réunis, les valeurs affichées dans le texte se mettent à jour toutes seules. |
 | ECharts (`echart`) | graphiques interactifs | Très court à écrire et interactif|
 | CairoMakie | figures statiques (nuages de points, boxplot) | Plus de rédaction |
-| Multiple dispatch | ajout d'une stratégie sans modifier `fit!`  | L'outil du cours le plus utile pour nous : une fonction, plusieurs méthodes selon le type. *(avis à valider)* |
+| Multiple dispatch | ajout d'une stratégie sans modifier `fit!`  | L'outil du cours le plus utile pour nous : une fonction, plusieurs méthodes selon le type. |
 """
 
 #%% md id=bilan
 @md"""
 ## 12. Bilan et suite
 
-**Ce que nous retenons.** 
+**Ce que nous retenons.** *(brouillon, avis à valider et à compléter pour le travail en équipe)*
 
-- **Sur Julia.** Ce premier projet effectué en julia nous permis de nous initier à la programmation en julia et à l'utilisation des techniques de programmation  spécifique à julia comme la mutiple dispatching dans les défintions des fonctions et dans leurs appels.Elle nous a aussi permis de comprendre comment est structuré les differents fichiers dans un projet julia.
-
-*-->le dossier source (src)* est consacré uniquement au développement des fonctions et méthodes de notre projet .Ce dossier doit aussi comporter un fichier principale dans laquelle on peut exporter ces méthodes qu'on a développées afin de les utilisés dans d'autres dossier pour réaliser des tests ou pour utiliser directement ces méthodes 
-
-*-->le fichier project.toml*: Dans un projet julia ; il y'a un fichier **Project.toml** qui contient toutes bibliothèques que le projet à nécessité pour être réalisé. Elle permet à tous les autres utilisateurs de pouvoir lancé le projet même si à la base ces utilisateurs ne dispose pas de ces bibliothèque.En effet en cas d'abscence de la présence d'une de ces bibliothèque ; le logiciel julia demande directement à l'utilisateur d'installer les bibliothèques présentes dans le *project.toml* afin que le projet puisse se lancer 
+- **Sur Julia.** Chaque module a son propre espace de noms (l'erreur `mean not defined in ScratchML`), les noms de types doivent être exacts, et la différence entre un nombre, une liste, une matrice et un générateur explique la plupart de nos erreurs : `size(X, 2)` contre `length(...)`, `mean` contre `mean(..., dims=2)`, `push!` sur une liste et non sur une matrice. Le multiple dispatch rend le code extensible et permet à trois modèles de partager `fit!` et `predict`.
 - **Sur le package.** Il faut séparer les dépendances du package de celles des exemples, éviter les chemins absolus et vérifier l'installation dans un environnement vide pour qu'il fonctionne chez quelqu'un d'autre.
 - **Travail en équipe avec Git.** *À compléter : branches, pull requests, conflits, répartition des tâches.*
 
