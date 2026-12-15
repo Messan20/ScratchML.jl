@@ -4,9 +4,13 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 @md"""
 # ScratchML.jl : développement d'un package de machine learning en Julia
 ### Rapport sur l'évolution du projet
+<<<<<<< Updated upstream
 Erwan PROUST, Messan TOUTOU, Mathéo WELLECAN · Master 1 SSD · 13/12/2026
 
 
+=======
+Erwan PROUST, Messan TOUTOU, Mathéo WELLECAN· Master 1 SSD · Date
+>>>>>>> Stashed changes
 """
 
 #%% code id=Packages_pour_les_tests
